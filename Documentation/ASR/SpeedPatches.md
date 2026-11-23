@@ -23,15 +23,17 @@ without changing its transcripts.
 
 ## Branches
 
-All local and not pushed. FluidVoice still pins `3857a6d`.
+`rebase/7f06da9e` is pushed to `origin` (jhgoodwin/FluidAudio): the ports below rebased onto altic-dev
+`7f06da9e`. FluidVoice pins the branch tip. The pre-rebase `main` / `perf/parallel-chunks` branches remain at
+`9bdceb7` (based on `386f7195`) for reference. `devin/encoder-compute-units` is local only.
 
 | Branch | Commits |
 |---|---|
-| `fix/preprocessor-compute-units` | `3857a6d` preprocessor compute-unit option (FluidVoice uses it) |
-| `perf/parallel-chunks` (ships) | `06d14c2` `parallelChunkConcurrency` (#507 port) |
-| | `afa757e`, `3447859` benchmark harness, without the GPU pass |
-| | `f744861` skip CTC inference without candidates (#993 port), harness boosting mode |
-| | `56c3ff4` zero the CTC spotter's audio padding (#1003 fix) |
+| `fix/preprocessor-compute-units` (pre-rebase) | `3857a6d` preprocessor compute-unit option (FluidVoice uses it; rebased as `f6023b7`) |
+| `perf/parallel-chunks` (pre-rebase; rebased as `rebase/7f06da9e`) | `06d14c2` `parallelChunkConcurrency` (#507 port; rebased as `55883cd`) |
+| | `afa757e`, `3447859` benchmark harness, without the GPU pass (rebased as `64a8ac4`, `3697257`) |
+| | `f744861` skip CTC inference without candidates (#993 port), harness boosting mode (rebased as `aa218ae`) |
+| | `56c3ff4` zero the CTC spotter's audio padding (#1003 fix; rebased as `a2ef3ea`) |
 | `devin/encoder-compute-units` (archive) | `64e5366`, `1d75db1` encoder compute-unit option (#659 port), the original #507 commits and harness |
 
 `perf/parallel-chunks` is built on `3857a6d` without the encoder option. Cherry-picking #507 conflicted only in
@@ -86,6 +88,10 @@ settings twice. Raw output is in `Benchmarks/parakeet-bench/results/` (gitignore
   `AsrManager.makeChunkWorker()` and share the loaded models. Results are merged in chunk order through the existing
   merge.
 - The parallel path is skipped while pronunciation customization is active. That combination wasn't benchmarked.
+- In FluidVoice, the speedup only reaches dictations that go through one `manager.transcribe(samples)` call. With
+  "Faster Long Dictation" (`ExperimentalParakeetUnifiedFinalEnabled`) or pronunciation matching on,
+  `FluidAudioProvider.usesIncrementalDictation` feeds windows of 15 s or less, so no call has a second chunk to run
+  in parallel.
 - Tests: `testParallelChunkConcurrencyDefaultsToSerialAndClampsToOne` and the real-model
   `testFluidParakeetParallelChunksMatchSerialTranscript` in `AsrModelsTests`, plus the 48 existing
   `ChunkProcessor` tests, all pass. The real-model test needs `FLUIDAUDIO_PRO_MODEL_DIR` and
@@ -173,8 +179,9 @@ adoption rule needs real-recording parity. #807 and #1091 look more important th
 
 ## Open items
 
-- Fast-forward `main` to `perf/parallel-chunks`, then repoint FluidVoice's pin and set
-  `parallelChunkConcurrency: 2`.
+- The ports now live on `rebase/7f06da9e` (rebased onto altic-dev `7f06da9e`), and FluidVoice pins its tip.
+  The pre-rebase `main` / `perf/parallel-chunks` branches are kept for reference; `parallelChunkConcurrency: 2`
+  is already set in FluidVoice.
 - FluidMeet candidates, once there are meeting recordings to benchmark.
 
 ## How to benchmark a patch
