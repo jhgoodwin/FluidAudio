@@ -23,8 +23,11 @@ without changing its transcripts.
 
 ## Branches
 
-`rebase/7f06da9e` is pushed to `origin` (jhgoodwin/FluidAudio): the ports below rebased onto altic-dev
-`7f06da9e`. FluidVoice pins the branch tip. The pre-rebase `main` / `perf/parallel-chunks` branches remain at
+`rebase/36b301ce` is pushed to `origin` (jhgoodwin/FluidAudio): the ports below rebased onto altic-dev
+`36b301ce` (FluidVoice upstream's 1.6.15 pin, which adds Cohere v2 Fast mode). FluidVoice pins the branch tip.
+The rebase from `rebase/7f06da9e` applied without conflicts; `ChunkProcessor` now feeds the parallel path's
+outputs into upstream's `AsrChunkTokenMerger.merge`. Benchmarks below were measured on the `7f06da9e` base.
+`rebase/7f06da9e` is kept for reference. The pre-rebase `main` / `perf/parallel-chunks` branches remain at
 `9bdceb7` (based on `386f7195`) for reference. `devin/encoder-compute-units` is local only.
 
 | Branch | Commits |
@@ -179,7 +182,7 @@ adoption rule needs real-recording parity. #807 and #1091 look more important th
 
 ## Open items
 
-- The ports now live on `rebase/7f06da9e` (rebased onto altic-dev `7f06da9e`), and FluidVoice pins its tip.
+- The ports now live on `rebase/36b301ce` (rebased onto altic-dev `36b301ce`), and FluidVoice pins its tip.
   The pre-rebase `main` / `perf/parallel-chunks` branches are kept for reference; `parallelChunkConcurrency: 2`
   is already set in FluidVoice.
 - FluidMeet candidates, once there are meeting recordings to benchmark.
