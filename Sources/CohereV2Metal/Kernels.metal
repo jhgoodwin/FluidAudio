@@ -12,6 +12,11 @@
 //     weights: the matrix-vector products are written to keep many loads in flight, and steps are queued far ahead
 //     of the CPU, with the position and the end-of-text flag kept on the GPU.
 
+// The engine compiles this file from source at runtime with Metal 4 (GPU.swift, metal4Options). Xcode also compiles
+// every .metal file in the target at the package's deployment language version, where Xcode 26.x toolchains lack the
+// tensor headers; the guard leaves that build-time object empty instead of failing the build.
+#if __METAL_VERSION__ >= 400
+
 #include <metal_stdlib>
 #include <metal_tensor>
 #include <MetalPerformancePrimitives/MetalPerformancePrimitives.h>
@@ -2219,3 +2224,5 @@ kernel void copy_kv_beam(device const half4 *srcK [[buffer(0)]],
     dstK[off] = srcK[off];
     dstV[off] = srcV[off];
 }
+
+#endif // __METAL_VERSION__ >= 400
